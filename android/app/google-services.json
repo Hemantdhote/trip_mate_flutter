@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "503016916835",
+    "project_id": "tripmateflutter",
+    "storage_bucket": "tripmateflutter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:503016916835:android:0690c3a8f6a00a7ff0b556",
+        "android_client_info": {
+          "package_name": "com.example.trip_mate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCc-BYeHpmdCo0bfsbm6onbiD9gLN8PNGM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
