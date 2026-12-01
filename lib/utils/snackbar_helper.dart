@@ -4,11 +4,9 @@ import 'package:get/get.dart';
 import '../theme/app_colors.dart';
 
 class AppSnackbar {
-  AppSnackbar._();
-
-  static void showSuccess(String message, {String title = 'Success'}) {
+  static void showSuccess(String message) {
     Get.snackbar(
-      title,
+      'Success',
       message,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: AppColors.success,
@@ -19,9 +17,9 @@ class AppSnackbar {
     );
   }
 
-  static void showError(String message, {String title = 'Error'}) {
+  static void showError(String message) {
     Get.snackbar(
-      title,
+      'Error',
       message,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: AppColors.error,

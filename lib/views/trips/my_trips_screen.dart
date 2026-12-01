@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../app/app_routes.dart';
 import '../../controllers/trip_controller.dart';
+import '../../models/trip_model.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/trip_card.dart';
@@ -12,7 +13,7 @@ class MyTripsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tripController = Get.find<TripController>();
+    final TripController tripController = Get.find<TripController>();
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -22,41 +23,27 @@ class MyTripsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'My trips',
-                style: textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              Obx(
-                () => Row(
-                  children: [
-                    _TripTabPill(
-                      label: 'Upcoming',
-                      isSelected: tripController.selectedTab.value == 0,
-                      onTap: () => tripController.changeTab(0),
-                    ),
-                    const SizedBox(width: 10),
-                    _TripTabPill(
-                      label: 'Completed',
-                      isSelected: tripController.selectedTab.value == 1,
-                      onTap: () => tripController.changeTab(1),
-                    ),
-                    const Spacer(),
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: AppColors.primaryAction,
-                      child: IconButton(
-                        padding: EdgeInsets.zero,
-                        onPressed: () => Get.toNamed(AppRoutes.createTrip),
-                        icon: const Icon(
-                          Icons.add,
-                          color: AppColors.white,
-                          size: 20,
-                        ),
+              Row(
+                children: [
+                  Text(
+                    'My trips',
+                    style: textTheme.titleLarge,
+                  ),
+                  const Spacer(),
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: AppColors.primaryAction,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () => Get.toNamed(AppRoutes.createTrip),
+                      icon: const Icon(
+                        Icons.add,
+                        color: AppColors.white,
+                        size: 20,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               Expanded(
@@ -81,27 +68,28 @@ class MyTripsScreen extends StatelessWidget {
                     );
                   }
 
-                  final list = tripController.selectedTab.value == 0
-                      ? tripController.upcomingTrips
-                      : tripController.completedTrips;
-
+                  List<TripModel> list = tripController.trips;
                   if (list.isEmpty) {
                     return const Center(
                       child: Text('No Item Available'),
                     );
                   }
 
-                  return ListView.separated(
+                  return ListView.builder(
                     padding: const EdgeInsets.only(bottom: 12),
                     itemCount: list.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) {
-                      final trip = list[index];
-                      return TripCard(
-                        trip: trip,
-                        onTap: () => Get.toNamed(
-                          AppRoutes.tripDetails,
-                          arguments: trip,
+                      TripModel trip = list[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: TripCard(
+                          trip: trip,
+                          onTap: () {
+                            Get.toNamed(
+                              AppRoutes.tripDetails,
+                              arguments: trip,
+                            );
+                          },
                         ),
                       );
                     },
@@ -114,43 +102,6 @@ class MyTripsScreen extends StatelessWidget {
                 onPressed: () => Get.toNamed(AppRoutes.createTrip),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TripTabPill extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _TripTabPill({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryAction : AppColors.cardSurface,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: isSelected ? AppColors.primaryAction : AppColors.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: textTheme.bodySmall?.copyWith(
-            color: isSelected ? AppColors.white : AppColors.textSecondary,
           ),
         ),
       ),

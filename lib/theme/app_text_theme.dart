@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 class AppTextTheme {
-  AppTextTheme._();
-
   static const TextTheme lightTextTheme = TextTheme(
     titleLarge: TextStyle(
       fontSize: 20,

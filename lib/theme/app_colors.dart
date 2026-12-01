@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  AppColors._();
-
   static const Color seed = Color(0xFF58a1a1);
   static const Color background = Colors.white;
   static const Color appBarBackground = Colors.white;
@@ -18,11 +16,4 @@ class AppColors {
   static const Color textSecondary = Colors.black87;
   static const Color textMuted = Colors.black54;
   static const Color white = Colors.white;
-
-  static const Color sunYellow = Color(0xFFF5D598);
-  static const Color peachSky = Color(0xFFF1BFA5);
-  static const Color oceanLight = Color(0xFFF5D598);
-  static const Color oceanDark = Color(0xFF1976D2);
-  static const Color mountainLight = Color.fromARGB(255, 107, 145, 125);
-static const Color mountainDark = Color.fromARGB(255, 66, 105, 88);
 }

@@ -5,12 +5,12 @@ import '../services/firebase_auth_service.dart';
 import '../services/firestore_service.dart';
 
 class ProfileController extends GetxController {
-  final FirestoreService _firestoreService = FirestoreService();
-  final FirebaseAuthService _authService = FirebaseAuthService();
+  final FirestoreService firestoreService = FirestoreService();
+  final FirebaseAuthService authService = FirebaseAuthService();
 
-  final user = Rxn<UserModel>();
-  final isLoading = false.obs;
-  final error = ''.obs;
+  Rx<UserModel?> user = Rx<UserModel?>(null);
+  RxBool isLoading = false.obs;
+  RxString error = ''.obs;
 
   @override
   void onInit() {
@@ -23,25 +23,21 @@ class ProfileController extends GetxController {
       isLoading.value = true;
       error.value = '';
 
-      final userId = await _authService.getCurrentUserId();
+      String? userId = await authService.getCurrentUserId();
       if (userId == null) {
         return;
       }
 
-      final profile = await _firestoreService.getUserProfile(userId);
+      UserModel? profile = await firestoreService.getUserProfile(userId);
       if (profile != null) {
         user.value = profile;
-      } else {
-        final fbUser = _authService.currentUser;
-        if (fbUser != null) {
-          user.value = _authService.toUserModel(fbUser);
-        }
+      } else if (authService.currentUser != null) {
+        user.value = authService.toUserModel(authService.currentUser!);
       }
-    } catch (err) {
+    } catch (e) {
       error.value = 'Unable to load profile details.';
-      final fbUser = _authService.currentUser;
-      if (fbUser != null) {
-        user.value = _authService.toUserModel(fbUser);
+      if (authService.currentUser != null) {
+        user.value = authService.toUserModel(authService.currentUser!);
       }
     } finally {
       isLoading.value = false;

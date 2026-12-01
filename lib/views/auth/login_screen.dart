@@ -19,32 +19,34 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final AuthController _authController = Get.find<AuthController>();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final AuthController authController = Get.find<AuthController>();
 
   @override
   void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _submitLogin() async {
-    if (!_formKey.currentState!.validate()) return;
-    final success = await _authController.login(
-      email: _emailController.text,
-      password: _passwordController.text,
+  Future<void> submitLogin() async {
+    if (!formKey.currentState!.validate()) return;
+
+    bool success = await authController.login(
+      email: emailController.text,
+      password: passwordController.text,
     );
+
     if (!mounted) return;
     if (success) {
       Get.offAllNamed(AppRoutes.mainNav);
     }
   }
 
-  Future<void> _submitGoogleLogin() async {
-    final success = await _authController.loginWithGoogle();
+  Future<void> submitGoogleLogin() async {
+    bool success = await authController.loginWithGoogle();
     if (!mounted) return;
     if (success) {
       Get.offAllNamed(AppRoutes.mainNav);
@@ -60,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: Form(
-            key: _formKey,
+            key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -73,7 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 CustomTextField(
                   label: 'Email address',
                   hint: 'Enter email address',
-                  controller: _emailController,
+                  controller: emailController,
                   keyboardType: TextInputType.emailAddress,
                   validator: Validators.validateEmail,
                 ),
@@ -82,13 +84,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   () => CustomTextField(
                     label: 'Password',
                     hint: 'Enter password',
-                    controller: _passwordController,
-                    obscureText: _authController.obscurePassword.value,
+                    controller: passwordController,
+                    obscureText: authController.obscurePassword.value,
                     validator: Validators.validatePassword,
                     suffixIcon: IconButton(
-                      onPressed: _authController.togglePasswordVisibility,
+                      onPressed: authController.togglePasswordVisibility,
                       icon: Icon(
-                        _authController.obscurePassword.value
+                        authController.obscurePassword.value
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
                         color: AppColors.textMuted,
@@ -101,8 +103,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 Obx(
                   () => CustomButton(
                     text: 'Log in',
-                    isLoading: _authController.isLoading.value,
-                    onPressed: _submitLogin,
+                    isLoading: authController.isLoading.value,
+                    onPressed: submitLogin,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -117,33 +119,32 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 16),
                 Obx(
                   () => SocialLoginButton(
-                    onPressed: _authController.isLoading.value
+                    onPressed: authController.isLoading.value
                         ? null
-                        : _submitGoogleLogin,
+                        : submitGoogleLogin,
                   ),
                 ),
-                const SizedBox(height: 28),
-                Center(
-                  child: GestureDetector(
-                    onTap: () => Get.toNamed(AppRoutes.signup),
-                    child: RichText(
-                      text: TextSpan(
-                        text: 'New to ${AppConstants.appName}? ',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                        children: [
-                          TextSpan(
-                            text: 'Create account',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: AppColors.primaryAction,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'New to ${AppConstants.appName}? ',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
                       ),
                     ),
-                  ),
+                    TextButton(
+                      onPressed: () => Get.toNamed(AppRoutes.signup),
+                      child: Text(
+                        'Create account',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.primaryAction,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

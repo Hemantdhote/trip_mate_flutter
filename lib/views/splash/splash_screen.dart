@@ -17,33 +17,35 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  final FirebaseAuthService _authService = FirebaseAuthService();
-  Timer? _navigationTimer;
+  final FirebaseAuthService authService = FirebaseAuthService();
+  Timer? navigationTimer;
 
   @override
   void initState() {
     super.initState();
-    _navigationTimer = Timer(const Duration(seconds: 2), _goToNextScreen);
+    navigationTimer = Timer(const Duration(seconds: 2), () {
+      goToNextScreen();
+    });
   }
 
   @override
   void dispose() {
-    _navigationTimer?.cancel();
+    navigationTimer?.cancel();
     super.dispose();
   }
 
-  Future<void> _goToNextScreen() async {
+  Future<void> goToNextScreen() async {
     if (!mounted) return;
 
-    final loggedIn = await _authService.isLoggedIn();
+    bool loggedIn = await authService.isLoggedIn();
     if (!mounted) return;
     if (loggedIn) {
       Get.offAllNamed(AppRoutes.mainNav);
       return;
     }
 
-    final prefs = await SharedPreferences.getInstance();
-    final seenOnboarding =
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool seenOnboarding =
         prefs.getBool(AppConstants.seenOnboardingKey) ?? false;
     if (!mounted) return;
     if (seenOnboarding) {
@@ -64,10 +66,7 @@ class _SplashScreenState extends State<SplashScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppColors.primaryAction,
-              AppColors.seed,
-            ],
+            colors: [AppColors.primaryAction, AppColors.seed],
           ),
         ),
         child: SafeArea(
@@ -77,23 +76,15 @@ class _SplashScreenState extends State<SplashScreen> {
               Container(
                 width: 110,
                 height: 110,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.white.withValues(alpha: 0.14),
+                  color: Colors.white24,
                 ),
-                child: Center(
-                  child: Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.white.withValues(alpha: 0.18),
-                    ),
-                    child: const Icon(
-                      Icons.auto_awesome,
-                      color: AppColors.white,
-                      size: 32,
-                    ),
+                child: const Center(
+                  child: Icon(
+                    Icons.auto_awesome,
+                    color: AppColors.white,
+                    size: 36,
                   ),
                 ),
               ),
@@ -110,7 +101,7 @@ class _SplashScreenState extends State<SplashScreen> {
               Text(
                 AppConstants.appTagline,
                 style: textTheme.bodyLarge?.copyWith(
-                  color: AppColors.white.withValues(alpha: 0.85),
+                  color: Colors.white70,
                 ),
               ),
               const Spacer(),
@@ -120,7 +111,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   AppConstants.splashFooter,
                   style: textTheme.labelSmall?.copyWith(
                     letterSpacing: 1.4,
-                    color: AppColors.white.withValues(alpha: 0.8),
+                    color: Colors.white70,
                   ),
                 ),
               ),

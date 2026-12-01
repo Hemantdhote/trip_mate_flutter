@@ -20,35 +20,41 @@ class CategoryFilter extends StatelessWidget {
 
     return SizedBox(
       height: 38,
-      child: ListView.separated(
+      child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final category = categories[index];
-          final isSelected = category == selectedCategory;
+          String category = categories[index];
+          bool isSelected = category == selectedCategory;
 
-          return GestureDetector(
-            onTap: () => onSelected(category),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-              decoration: BoxDecoration(
-                color:
-                    isSelected ? AppColors.primaryAction : AppColors.cardSurface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: GestureDetector(
+              onTap: () => onSelected(category),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
                   color: isSelected
                       ? AppColors.primaryAction
-                      : AppColors.border,
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  category,
-                  style: textTheme.bodySmall?.copyWith(
+                      : AppColors.cardSurface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
                     color: isSelected
-                        ? AppColors.white
-                        : AppColors.textSecondary,
+                        ? AppColors.primaryAction
+                        : AppColors.border,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    category,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: isSelected
+                          ? AppColors.white
+                          : AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ),

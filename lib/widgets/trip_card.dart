@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../models/trip_model.dart';
 import '../theme/app_colors.dart';
 import '../utils/date_helper.dart';
-import 'scenic_banner.dart';
 
 class TripCard extends StatelessWidget {
   final TripModel trip;
@@ -18,21 +17,43 @@ class TripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    String travellerText =
+        trip.travellers == 1 ? '1 traveller' : '${trip.travellers} travellers';
 
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+    return GestureDetector(
+      onTap: onTap,
+      child: Card(
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              ScenicBanner(
-                imageUrl: trip.imageUrl,
-                themeStyle: trip.themeStyle,
+              Container(
                 width: 96,
                 height: 108,
-                borderRadius: 14,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: AppColors.softSurface,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: trip.imageUrl.isNotEmpty
+                    ? Image.network(
+                        trip.imageUrl,
+                        width: 96,
+                        height: 108,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(
+                            Icons.luggage_rounded,
+                            size: 38,
+                            color: AppColors.primaryAction,
+                          );
+                        },
+                      )
+                    : const Icon(
+                        Icons.luggage_rounded,
+                        size: 38,
+                        color: AppColors.primaryAction,
+                      ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -62,7 +83,7 @@ class TripCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          '${trip.travellers} ${trip.travellers == 1 ? 'traveller' : 'travellers'}',
+                          travellerText,
                           style: textTheme.bodySmall?.copyWith(
                             color: AppColors.primaryAction,
                           ),

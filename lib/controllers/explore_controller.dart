@@ -4,7 +4,7 @@ import '../models/destination_model.dart';
 import '../services/destination_service.dart';
 
 class ExploreController extends GetxController {
-  final DestinationService _destinationService = DestinationService();
+  final DestinationService destinationService = DestinationService();
 
   final List<String> categories = [
     'All',
@@ -15,11 +15,11 @@ class ExploreController extends GetxController {
     'Adventure',
   ];
 
-  final allDestinations = <DestinationModel>[].obs;
-  final selectedCategory = 'All'.obs;
-  final searchQuery = ''.obs;
-  final isLoading = false.obs;
-  final error = ''.obs;
+  RxList<DestinationModel> allDestinations = <DestinationModel>[].obs;
+  RxString selectedCategory = 'All'.obs;
+  RxString searchQuery = ''.obs;
+  RxBool isLoading = false.obs;
+  RxString error = ''.obs;
 
   @override
   void onInit() {
@@ -27,16 +27,17 @@ class ExploreController extends GetxController {
     fetchDestinations();
   }
 
-  Future<void> fetchDestinations({bool forceRefresh = false}) async {
+  Future<void> fetchDestinations() async {
     try {
       isLoading.value = true;
       error.value = '';
-      final list = await _destinationService.fetchDestinations(
-        forceRefresh: forceRefresh,
+      List<DestinationModel> list = await destinationService.fetchDestinations(
+        category: selectedCategory.value,
+        query: searchQuery.value,
       );
       allDestinations.assignAll(list);
-    } catch (err) {
-      error.value = 'Unable to load places. Please try again.';
+    } catch (e) {
+      error.value = 'Unable to load places from API. Please try again.';
     } finally {
       isLoading.value = false;
     }
@@ -44,26 +45,28 @@ class ExploreController extends GetxController {
 
   void selectCategory(String category) {
     selectedCategory.value = category;
+    fetchDestinations();
   }
 
   void setSearchQuery(String query) {
     searchQuery.value = query;
   }
 
+  void searchFromApi(String query) {
+    searchQuery.value = query;
+    fetchDestinations();
+  }
+
   List<DestinationModel> get filteredDestinations {
-    final query = searchQuery.value.trim().toLowerCase();
-    final category = selectedCategory.value;
+    String query = searchQuery.value.trim().toLowerCase();
+    if (query.isEmpty) {
+      return allDestinations;
+    }
 
     return allDestinations.where((item) {
-      final matchesCategory = category == 'All' ||
-          item.category.toLowerCase() == category.toLowerCase();
-
-      final matchesQuery = query.isEmpty ||
-          item.name.toLowerCase().contains(query) ||
+      return item.name.toLowerCase().contains(query) ||
           item.country.toLowerCase().contains(query) ||
           item.category.toLowerCase().contains(query);
-
-      return matchesCategory && matchesQuery;
     }).toList();
   }
 }

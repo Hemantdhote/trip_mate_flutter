@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../app/app_routes.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/profile_controller.dart';
+import '../../models/user_model.dart';
 import '../../theme/app_colors.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -14,15 +15,15 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final ProfileController _profileController = Get.find<ProfileController>();
-  final AuthController _authController = Get.find<AuthController>();
+  final ProfileController profileController = Get.find<ProfileController>();
+  final AuthController authController = Get.find<AuthController>();
 
   @override
   void initState() {
     super.initState();
-    if (!_profileController.isLoading.value &&
-        _profileController.user.value == null) {
-      _profileController.loadProfile();
+    if (!profileController.isLoading.value &&
+        profileController.user.value == null) {
+      profileController.loadProfile();
     }
   }
 
@@ -33,17 +34,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       body: SafeArea(
         child: Obx(() {
-          if (_profileController.isLoading.value &&
-              _profileController.user.value == null) {
+          if (profileController.isLoading.value &&
+              profileController.user.value == null) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.primaryAction),
             );
           }
 
-          final user = _profileController.user.value;
-          final name = user?.name ?? 'Traveller';
-          final email = user?.email ?? 'traveller@tripmate.app';
-          final initial =
+          UserModel? user = profileController.user.value;
+          String name = user?.name ?? 'Traveller';
+          String email = user?.email ?? 'traveller@tripmate.app';
+          String photoUrl = user?.photoUrl ?? '';
+          String initial =
               name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'T';
 
           return SingleChildScrollView(
@@ -59,10 +61,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Center(
                   child: Column(
                     children: [
-                      _ProfileAvatar(
-                        initial: initial,
-                        photoUrl: user?.photoUrl ?? '',
+                      CircleAvatar(
                         radius: 42,
+                        backgroundColor: AppColors.cardSurface,
+                        backgroundImage:
+                            photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
+                        child: photoUrl.isEmpty
+                            ? Text(
+                                initial,
+                                style: textTheme.titleLarge?.copyWith(
+                                  fontSize: 28,
+                                  color: AppColors.primaryAction,
+                                ),
+                              )
+                            : null,
                       ),
                       const SizedBox(height: 14),
                       Text(
@@ -80,15 +92,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 28),
-                _ProfileMenuItem(
-                  icon: Icons.favorite_border,
-                  title: 'Wishlist',
-                  onTap: () => Get.toNamed(AppRoutes.wishlist),
-                ),
-                const SizedBox(height: 12),
-                _ProfileMenuItem(
+                buildMenuItem(
+                  context: context,
                   icon: Icons.help_outline_rounded,
                   title: 'Help & support',
+                  iconColor: AppColors.primaryAction,
                   onTap: () {
                     Get.defaultDialog(
                       title: 'Help & support',
@@ -102,7 +110,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   },
                 ),
                 const SizedBox(height: 12),
-                _ProfileMenuItem(
+                buildMenuItem(
+                  context: context,
                   icon: Icons.logout_rounded,
                   title: 'Log out',
                   iconColor: AppColors.error,
@@ -116,7 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       buttonColor: AppColors.error,
                       onConfirm: () async {
                         Get.back();
-                        await _authController.logout();
+                        await authController.logout();
                         Get.offAllNamed(AppRoutes.login);
                       },
                     );
@@ -129,63 +138,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-}
 
-class _ProfileAvatar extends StatelessWidget {
-  final String initial;
-  final String photoUrl;
-  final double radius;
-
-  const _ProfileAvatar({
-    required this.initial,
-    required this.photoUrl,
-    required this.radius,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final ImageProvider? imageProvider =
-        photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null;
-
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: AppColors.cardSurface,
-      backgroundImage: imageProvider,
-      child: imageProvider == null
-          ? Text(
-              initial,
-              style: textTheme.titleLarge?.copyWith(
-                fontSize: radius * 0.65,
-                color: AppColors.primaryAction,
-              ),
-            )
-          : null,
-    );
-  }
-}
-
-class _ProfileMenuItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-  final Color iconColor;
-
-  const _ProfileMenuItem({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-    this.iconColor = AppColors.primaryAction,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget buildMenuItem({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required Color iconColor,
+    required VoidCallback onTap,
+  }) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+    return GestureDetector(
+      onTap: onTap,
+      child: Card(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Row(

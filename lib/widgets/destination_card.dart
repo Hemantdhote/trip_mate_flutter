@@ -2,21 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../models/destination_model.dart';
 import '../theme/app_colors.dart';
-import 'scenic_banner.dart';
 
 class DestinationCard extends StatelessWidget {
   final DestinationModel destination;
-  final bool isSaved;
   final VoidCallback onTap;
-  final VoidCallback onToggleSave;
   final bool showRating;
 
   const DestinationCard({
     super.key,
     required this.destination,
-    required this.isSaved,
     required this.onTap,
-    required this.onToggleSave,
     this.showRating = true,
   });
 
@@ -24,20 +19,39 @@ class DestinationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+    return GestureDetector(
+      onTap: onTap,
+      child: Card(
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              ScenicBanner(
-                imageUrl: destination.imageUrl,
-                themeStyle: destination.themeStyle,
+              Container(
                 width: 92,
                 height: 100,
-                borderRadius: 14,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: AppColors.softSurface,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: destination.imageUrl.isNotEmpty
+                    ? Image.network(
+                        destination.imageUrl,
+                        width: 92,
+                        height: 100,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(
+                            Icons.image_not_supported,
+                            color: AppColors.textMuted,
+                          );
+                        },
+                      )
+                    : const Icon(
+                        Icons.place_outlined,
+                        size: 36,
+                        color: AppColors.primaryAction,
+                      ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -61,8 +75,8 @@ class DestinationCard extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    if (showRating) ...[
-                      const SizedBox(height: 6),
+                    if (showRating) const SizedBox(height: 6),
+                    if (showRating)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -88,32 +102,6 @@ class DestinationCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 10),
-                    GestureDetector(
-                      onTap: onToggleSave,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isSaved ? Icons.favorite : Icons.favorite_border,
-                            size: 16,
-                            color: isSaved
-                                ? AppColors.error
-                                : AppColors.primaryAction,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            isSaved ? 'Saved' : 'Save',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: isSaved
-                                  ? AppColors.error
-                                  : AppColors.primaryAction,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),

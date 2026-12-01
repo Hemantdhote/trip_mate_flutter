@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../app/app_routes.dart';
-import '../../controllers/wishlist_controller.dart';
 import '../../models/destination_model.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/custom_button.dart';
-import '../../widgets/scenic_banner.dart';
 
 class DestinationDetailsScreen extends StatelessWidget {
   final DestinationModel place;
@@ -18,45 +16,58 @@ class DestinationDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wishlistController = Get.find<WishlistController>();
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ScenicBanner(
-                imageUrl: place.imageUrl,
-                themeStyle: place.themeStyle,
-                width: double.infinity,
-                height: 270,
-                borderRadius: 24,
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _OverlayIconButton(
-                        icon: Icons.chevron_left_rounded,
-                        onTap: () => Get.back(),
-                      ),
-                      Obx(() {
-                        final saved = wishlistController.isSaved(place.id);
-                        return _OverlayIconButton(
-                          icon: saved ? Icons.favorite : Icons.favorite_border,
-                          iconColor:
-                              saved ? AppColors.error : AppColors.white,
-                          onTap: () =>
-                              wishlistController.toggleWishlist(place.id),
-                        );
-                      }),
-                    ],
+              Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: 270,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: AppColors.cardSurface,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: place.imageUrl.isNotEmpty
+                        ? Image.network(
+                            place.imageUrl,
+                            width: double.infinity,
+                            height: 270,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Center(
+                                child: Icon(Icons.image_not_supported),
+                              );
+                            },
+                          )
+                        : const Center(
+                            child: Icon(Icons.place_outlined, size: 48),
+                          ),
                   ),
-                ),
+                  Positioned(
+                    top: 14,
+                    left: 14,
+                    child: IconButton(
+                      onPressed: () {
+                        Get.back();
+                      },
+                      icon: const Icon(
+                        Icons.chevron_left_rounded,
+                        color: AppColors.white,
+                      ),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.primaryAction,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 22),
               Text(
@@ -76,7 +87,6 @@ class DestinationDetailsScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
                           Icons.star_rounded,
@@ -123,12 +133,12 @@ class DestinationDetailsScreen extends StatelessWidget {
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
-                children: place.experiences.map((item) {
+                children: place.experiences.map((experience) {
                   return Chip(
                     backgroundColor: AppColors.cardSurface,
                     side: const BorderSide(color: AppColors.border),
                     label: Text(
-                      item,
+                      experience,
                       style: textTheme.bodySmall,
                     ),
                   );
@@ -136,8 +146,7 @@ class DestinationDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               Card(
-                child: Container(
-                  width: double.infinity,
+                child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,43 +170,14 @@ class DestinationDetailsScreen extends StatelessWidget {
               CustomButton(
                 text: 'Plan a trip',
                 onPressed: () {
-                  Get.toNamed(AppRoutes.createTrip, arguments: place);
+                  Get.toNamed(
+                    AppRoutes.createTrip,
+                    arguments: place,
+                  );
                 },
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OverlayIconButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final Color? iconColor;
-
-  const _OverlayIconButton({
-    required this.icon,
-    required this.onTap,
-    this.iconColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: AppColors.primaryAction.withValues(alpha: 0.85),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          color: iconColor ?? AppColors.white,
-          size: 22,
         ),
       ),
     );

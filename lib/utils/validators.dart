@@ -1,6 +1,4 @@
 class Validators {
-  Validators._();
-
   static String? validateRequired(String? value, String fieldName) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter $fieldName';
@@ -12,8 +10,7 @@ class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your email address';
     }
-    final emailRegex = RegExp(r'^[\w\.-]+@[\w\.-]+\.\w+$');
-    if (!emailRegex.hasMatch(value.trim())) {
+    if (!value.contains('@') || !value.contains('.')) {
       return 'Please enter a valid email address';
     }
     return null;

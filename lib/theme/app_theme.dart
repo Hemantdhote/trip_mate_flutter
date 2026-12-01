@@ -4,8 +4,6 @@ import 'app_colors.dart';
 import 'app_text_theme.dart';
 
 class AppTheme {
-  AppTheme._();
-
   static ThemeData get lightTheme {
     final baseScheme = ColorScheme.fromSeed(
       seedColor: AppColors.seed,

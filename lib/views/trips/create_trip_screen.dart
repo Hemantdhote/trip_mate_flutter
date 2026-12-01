@@ -23,50 +23,54 @@ class CreateTripScreen extends StatefulWidget {
 }
 
 class _CreateTripScreenState extends State<CreateTripScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _destinationController = TextEditingController();
-  final _startDateController = TextEditingController();
-  final _endDateController = TextEditingController();
-  final _travellersController = TextEditingController(text: '2');
-  final _budgetController = TextEditingController();
-  final _notesController = TextEditingController();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final TextEditingController destinationController = TextEditingController();
+  final TextEditingController startDateController = TextEditingController();
+  final TextEditingController endDateController = TextEditingController();
+  final TextEditingController travellersController =
+      TextEditingController(text: '2');
+  final TextEditingController budgetController = TextEditingController();
+  final TextEditingController notesController = TextEditingController();
 
-  final TripController _tripController = Get.find<TripController>();
+  final TripController tripController = Get.find<TripController>();
 
-  DateTime? _startDate;
-  DateTime? _endDate;
-  String _themeStyle = 'ocean';
+  DateTime? startDate;
+  DateTime? endDate;
 
   @override
   void initState() {
     super.initState();
-    final place = widget.destination;
-    if (place != null) {
-      _destinationController.text = place.name;
-      _themeStyle = place.themeStyle;
+    if (widget.destination != null) {
+      destinationController.text = widget.destination!.name;
     }
   }
 
   @override
   void dispose() {
-    _destinationController.dispose();
-    _startDateController.dispose();
-    _endDateController.dispose();
-    _travellersController.dispose();
-    _budgetController.dispose();
-    _notesController.dispose();
+    destinationController.dispose();
+    startDateController.dispose();
+    endDateController.dispose();
+    travellersController.dispose();
+    budgetController.dispose();
+    notesController.dispose();
     super.dispose();
   }
 
-  Future<void> _pickDate({required bool isStart}) async {
-    final now = DateTime.now();
-    final initial = isStart
-        ? (_startDate ?? now)
-        : (_endDate ?? _startDate ?? now.add(const Duration(days: 3)));
+  Future<void> pickDate({required bool isStart}) async {
+    DateTime now = DateTime.now();
+    DateTime initialDate = now;
 
-    final picked = await showDatePicker(
+    if (isStart && startDate != null) {
+      initialDate = startDate!;
+    } else if (!isStart && endDate != null) {
+      initialDate = endDate!;
+    } else if (!isStart && startDate != null) {
+      initialDate = startDate!;
+    }
+
+    DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: initial,
+      initialDate: initialDate,
       firstDate: DateTime(now.year - 1),
       lastDate: DateTime(now.year + 5),
     );
@@ -75,48 +79,51 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
 
     setState(() {
       if (isStart) {
-        _startDate = picked;
-        _startDateController.text = DateHelper.formatDate(picked);
-        if (_endDate != null && _endDate!.isBefore(picked)) {
-          _endDate = picked;
-          _endDateController.text = DateHelper.formatDate(picked);
+        startDate = picked;
+        startDateController.text = DateHelper.formatDate(picked);
+        if (endDate != null && endDate!.isBefore(picked)) {
+          endDate = picked;
+          endDateController.text = DateHelper.formatDate(picked);
         }
       } else {
-        _endDate = picked;
-        _endDateController.text = DateHelper.formatDate(picked);
+        endDate = picked;
+        endDateController.text = DateHelper.formatDate(picked);
       }
     });
   }
 
-  Future<void> _saveTrip() async {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> saveTrip() async {
+    if (!formKey.currentState!.validate()) return;
 
-    if (_startDate == null || _endDate == null) {
+    if (startDate == null || endDate == null) {
       AppSnackbar.showError('Please choose both start and end dates.');
       return;
     }
 
-    if (_endDate!.isBefore(_startDate!)) {
+    if (endDate!.isBefore(startDate!)) {
       AppSnackbar.showError('End date must be after start date.');
       return;
     }
 
-    final travellersCount =
-        int.tryParse(_travellersController.text.trim()) ?? 2;
+    int travellersCount = int.tryParse(travellersController.text.trim()) ?? 2;
+    if (travellersCount < 1) {
+      travellersCount = 1;
+    }
 
-    final created = await _tripController.createTrip(
-      destination: _destinationController.text,
-      startDate: _startDate!,
-      endDate: _endDate!,
-      travellers: travellersCount < 1 ? 1 : travellersCount,
-      budget: _budgetController.text,
-      notes: _notesController.text,
-      themeStyle: _themeStyle,
+    bool created = await tripController.createTrip(
+      destination: destinationController.text,
+      startDate: startDate!,
+      endDate: endDate!,
+      travellers: travellersCount,
+      budget: budgetController.text,
+      notes: notesController.text,
     );
 
     if (!mounted) return;
     if (created) {
-      Get.back();
+      tripController.navigateToMyTrips(
+        successMessage: 'Your new trip has been added.',
+      );
     }
   }
 
@@ -134,13 +141,13 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
           child: Form(
-            key: _formKey,
+            key: formKey,
             child: Column(
               children: [
                 CustomTextField(
                   label: 'Destination',
                   hint: 'e.g. Bali, Indonesia',
-                  controller: _destinationController,
+                  controller: destinationController,
                   validator: (value) =>
                       Validators.validateRequired(value, 'a destination'),
                 ),
@@ -148,9 +155,9 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                 CustomTextField(
                   label: 'Start date',
                   hint: 'Choose date',
-                  controller: _startDateController,
+                  controller: startDateController,
                   readOnly: true,
-                  onTap: () => _pickDate(isStart: true),
+                  onTap: () => pickDate(isStart: true),
                   suffixIcon: const Icon(
                     Icons.calendar_today_outlined,
                     size: 18,
@@ -161,9 +168,9 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                 CustomTextField(
                   label: 'End date',
                   hint: 'Choose date',
-                  controller: _endDateController,
+                  controller: endDateController,
                   readOnly: true,
-                  onTap: () => _pickDate(isStart: false),
+                  onTap: () => pickDate(isStart: false),
                   suffixIcon: const Icon(
                     Icons.calendar_today_outlined,
                     size: 18,
@@ -174,7 +181,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                 CustomTextField(
                   label: 'Travellers',
                   hint: '2 people',
-                  controller: _travellersController,
+                  controller: travellersController,
                   keyboardType: TextInputType.number,
                   validator: (value) => Validators.validateRequired(
                     value,
@@ -185,21 +192,21 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                 CustomTextField(
                   label: 'Budget',
                   hint: 'Enter your budget',
-                  controller: _budgetController,
+                  controller: budgetController,
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
                   label: 'Notes',
                   hint: 'Add a few trip details',
-                  controller: _notesController,
+                  controller: notesController,
                   maxLines: 3,
                 ),
                 const SizedBox(height: 26),
                 Obx(
                   () => CustomButton(
                     text: 'Create trip',
-                    isLoading: _tripController.isSaving.value,
-                    onPressed: _saveTrip,
+                    isLoading: tripController.isSaving.value,
+                    onPressed: saveTrip,
                   ),
                 ),
               ],

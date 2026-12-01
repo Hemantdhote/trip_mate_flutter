@@ -19,35 +19,37 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final AuthController _authController = Get.find<AuthController>();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final AuthController authController = Get.find<AuthController>();
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _submitSignup() async {
-    if (!_formKey.currentState!.validate()) return;
-    final success = await _authController.signup(
-      name: _nameController.text,
-      email: _emailController.text,
-      password: _passwordController.text,
+  Future<void> submitSignup() async {
+    if (!formKey.currentState!.validate()) return;
+
+    bool success = await authController.signup(
+      name: nameController.text,
+      email: emailController.text,
+      password: passwordController.text,
     );
+
     if (!mounted) return;
     if (success) {
       Get.offAllNamed(AppRoutes.mainNav);
     }
   }
 
-  Future<void> _submitGoogleLogin() async {
-    final success = await _authController.loginWithGoogle();
+  Future<void> submitGoogleLogin() async {
+    bool success = await authController.loginWithGoogle();
     if (!mounted) return;
     if (success) {
       Get.offAllNamed(AppRoutes.mainNav);
@@ -63,7 +65,7 @@ class _SignupScreenState extends State<SignupScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: Form(
-            key: _formKey,
+            key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -76,7 +78,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 CustomTextField(
                   label: 'Full name',
                   hint: 'Enter full name',
-                  controller: _nameController,
+                  controller: nameController,
                   validator: (value) =>
                       Validators.validateRequired(value, 'your full name'),
                 ),
@@ -84,7 +86,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 CustomTextField(
                   label: 'Email address',
                   hint: 'Enter email address',
-                  controller: _emailController,
+                  controller: emailController,
                   keyboardType: TextInputType.emailAddress,
                   validator: Validators.validateEmail,
                 ),
@@ -93,13 +95,13 @@ class _SignupScreenState extends State<SignupScreen> {
                   () => CustomTextField(
                     label: 'Password',
                     hint: 'Enter password',
-                    controller: _passwordController,
-                    obscureText: _authController.obscurePassword.value,
+                    controller: passwordController,
+                    obscureText: authController.obscurePassword.value,
                     validator: Validators.validatePassword,
                     suffixIcon: IconButton(
-                      onPressed: _authController.togglePasswordVisibility,
+                      onPressed: authController.togglePasswordVisibility,
                       icon: Icon(
-                        _authController.obscurePassword.value
+                        authController.obscurePassword.value
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
                         color: AppColors.textMuted,
@@ -112,8 +114,8 @@ class _SignupScreenState extends State<SignupScreen> {
                 Obx(
                   () => CustomButton(
                     text: 'Create account',
-                    isLoading: _authController.isLoading.value,
-                    onPressed: _submitSignup,
+                    isLoading: authController.isLoading.value,
+                    onPressed: submitSignup,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -128,39 +130,38 @@ class _SignupScreenState extends State<SignupScreen> {
                 const SizedBox(height: 16),
                 Obx(
                   () => SocialLoginButton(
-                    onPressed: _authController.isLoading.value
+                    onPressed: authController.isLoading.value
                         ? null
-                        : _submitGoogleLogin,
+                        : submitGoogleLogin,
                   ),
                 ),
-                const SizedBox(height: 28),
-                Center(
-                  child: GestureDetector(
-                    onTap: () {
-                      if (Get.key.currentState?.canPop() ?? false) {
-                        Get.back();
-                      } else {
-                        Get.offAllNamed(AppRoutes.login);
-                      }
-                    },
-                    child: RichText(
-                      text: TextSpan(
-                        text: 'Already have an account? ',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                        children: [
-                          TextSpan(
-                            text: 'Log in',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: AppColors.primaryAction,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Already have an account? ',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
                       ),
                     ),
-                  ),
+                    TextButton(
+                      onPressed: () {
+                        if (Get.key.currentState?.canPop() ?? false) {
+                          Get.back();
+                        } else {
+                          Get.offAllNamed(AppRoutes.login);
+                        }
+                      },
+                      child: Text(
+                        'Log in',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.primaryAction,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

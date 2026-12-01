@@ -7,33 +7,44 @@ import '../models/user_model.dart';
 import 'firebase_service.dart';
 
 class FirebaseAuthService {
-  bool _isGoogleInitialized = false;
+  bool isGoogleInitialized = false;
 
-  FirebaseAuth get _auth => FirebaseAuth.instance;
+  FirebaseAuth get auth => FirebaseAuth.instance;
 
-  User? get currentUser =>
-      FirebaseService.isInitialized ? _auth.currentUser : null;
+  User? get currentUser {
+    if (!FirebaseService.isInitialized) {
+      return null;
+    }
+    return auth.currentUser;
+  }
 
-  Stream<User?> get authStateChanges => FirebaseService.isInitialized
-      ? _auth.authStateChanges()
-      : const Stream<User?>.empty();
+  Stream<User?> get authStateChanges {
+    if (!FirebaseService.isInitialized) {
+      return const Stream.empty();
+    }
+    return auth.authStateChanges();
+  }
 
-  Future<void> _ensureGoogleInitialized() async {
-    if (_isGoogleInitialized) return;
+  Future<void> ensureGoogleInitialized() async {
+    if (isGoogleInitialized) return;
     await GoogleSignIn.instance.initialize(
       serverClientId: AppConstants.googleServerClientId,
     );
-    _isGoogleInitialized = true;
+    isGoogleInitialized = true;
   }
 
   Future<bool> isLoggedIn() async {
-    if (!FirebaseService.isInitialized) return false;
-    return _auth.currentUser != null;
+    if (!FirebaseService.isInitialized) {
+      return false;
+    }
+    return auth.currentUser != null;
   }
 
   Future<String?> getCurrentUserId() async {
-    if (!FirebaseService.isInitialized) return null;
-    return _auth.currentUser?.uid;
+    if (!FirebaseService.isInitialized) {
+      return null;
+    }
+    return auth.currentUser?.uid;
   }
 
   Future<UserCredential> signUp({
@@ -42,15 +53,18 @@ class FirebaseAuthService {
     String? displayName,
   }) async {
     FirebaseService.ensureInitialized();
-    final credential = await _auth.createUserWithEmailAndPassword(
+
+    UserCredential credential = await auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
+
     if (displayName != null &&
         displayName.trim().isNotEmpty &&
         credential.user != null) {
       await credential.user!.updateDisplayName(displayName.trim());
     }
+
     return credential;
   }
 
@@ -59,7 +73,8 @@ class FirebaseAuthService {
     required String password,
   }) async {
     FirebaseService.ensureInitialized();
-    return await _auth.signInWithEmailAndPassword(
+
+    return await auth.signInWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
@@ -67,29 +82,28 @@ class FirebaseAuthService {
 
   Future<UserCredential?> signInWithGoogle() async {
     FirebaseService.ensureInitialized();
-    await _ensureGoogleInitialized();
+    await ensureGoogleInitialized();
 
-    final GoogleSignInAccount account =
-        await GoogleSignIn.instance.authenticate();
+    GoogleSignInAccount account = await GoogleSignIn.instance.authenticate();
+    GoogleSignInAuthentication googleAuth = account.authentication;
 
-    final GoogleSignInAuthentication auth = account.authentication;
-    final OAuthCredential credential = GoogleAuthProvider.credential(
-      idToken: auth.idToken,
+    OAuthCredential credential = GoogleAuthProvider.credential(
+      idToken: googleAuth.idToken,
     );
 
-    return await _auth.signInWithCredential(credential);
+    return await auth.signInWithCredential(credential);
   }
 
   Future<void> logout() async {
     if (!FirebaseService.isInitialized) return;
     try {
-      if (_isGoogleInitialized) {
+      if (isGoogleInitialized) {
         await GoogleSignIn.instance.signOut();
       }
     } catch (e) {
       debugPrint('Google SignOut Error: $e');
     }
-    await _auth.signOut();
+    await auth.signOut();
   }
 
   UserModel toUserModel(
@@ -97,15 +111,17 @@ class FirebaseAuthService {
     String? fallbackName,
     String? fallbackEmail,
   }) {
-    final resolvedName = (user.displayName?.trim().isNotEmpty ?? false)
-        ? user.displayName!.trim()
-        : (fallbackName?.trim().isNotEmpty ?? false)
-            ? fallbackName!.trim()
-            : 'Traveller';
+    String name = user.displayName ?? '';
+    if (name.trim().isEmpty && fallbackName != null) {
+      name = fallbackName.trim();
+    }
+    if (name.isEmpty) {
+      name = 'Traveller';
+    }
 
     return UserModel(
       id: user.uid,
-      name: resolvedName,
+      name: name,
       email: user.email ?? fallbackEmail ?? '',
       photoUrl: user.photoURL ?? '',
     );

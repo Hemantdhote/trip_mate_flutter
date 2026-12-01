@@ -23,56 +23,56 @@ class EditTripScreen extends StatefulWidget {
 }
 
 class _EditTripScreenState extends State<EditTripScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final TripController _tripController = Get.find<TripController>();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final TripController tripController = Get.find<TripController>();
 
-  late final TextEditingController _destinationController;
-  late final TextEditingController _startDateController;
-  late final TextEditingController _endDateController;
-  late final TextEditingController _travellersController;
-  late final TextEditingController _budgetController;
-  late final TextEditingController _notesController;
+  late TextEditingController destinationController;
+  late TextEditingController startDateController;
+  late TextEditingController endDateController;
+  late TextEditingController travellersController;
+  late TextEditingController budgetController;
+  late TextEditingController notesController;
 
-  late DateTime _startDate;
-  late DateTime _endDate;
+  late DateTime startDate;
+  late DateTime endDate;
 
   @override
   void initState() {
     super.initState();
-    final trip = widget.trip;
-    _startDate = trip.startDate;
-    _endDate = trip.endDate;
+    TripModel trip = widget.trip;
+    startDate = trip.startDate;
+    endDate = trip.endDate;
 
-    _destinationController = TextEditingController(text: trip.destination);
-    _startDateController = TextEditingController(
-      text: DateHelper.formatDate(_startDate),
+    destinationController = TextEditingController(text: trip.destination);
+    startDateController = TextEditingController(
+      text: DateHelper.formatDate(startDate),
     );
-    _endDateController = TextEditingController(
-      text: DateHelper.formatDate(_endDate),
+    endDateController = TextEditingController(
+      text: DateHelper.formatDate(endDate),
     );
-    _travellersController = TextEditingController(
+    travellersController = TextEditingController(
       text: trip.travellers.toString(),
     );
-    _budgetController = TextEditingController(text: trip.budget);
-    _notesController = TextEditingController(text: trip.notes);
+    budgetController = TextEditingController(text: trip.budget);
+    notesController = TextEditingController(text: trip.notes);
   }
 
   @override
   void dispose() {
-    _destinationController.dispose();
-    _startDateController.dispose();
-    _endDateController.dispose();
-    _travellersController.dispose();
-    _budgetController.dispose();
-    _notesController.dispose();
+    destinationController.dispose();
+    startDateController.dispose();
+    endDateController.dispose();
+    travellersController.dispose();
+    budgetController.dispose();
+    notesController.dispose();
     super.dispose();
   }
 
-  Future<void> _pickDate({required bool isStart}) async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
+  Future<void> pickDate({required bool isStart}) async {
+    DateTime now = DateTime.now();
+    DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: isStart ? _startDate : _endDate,
+      initialDate: isStart ? startDate : endDate,
       firstDate: DateTime(now.year - 2),
       lastDate: DateTime(now.year + 5),
     );
@@ -81,43 +81,47 @@ class _EditTripScreenState extends State<EditTripScreen> {
 
     setState(() {
       if (isStart) {
-        _startDate = picked;
-        _startDateController.text = DateHelper.formatDate(picked);
-        if (_endDate.isBefore(picked)) {
-          _endDate = picked;
-          _endDateController.text = DateHelper.formatDate(picked);
+        startDate = picked;
+        startDateController.text = DateHelper.formatDate(picked);
+        if (endDate.isBefore(picked)) {
+          endDate = picked;
+          endDateController.text = DateHelper.formatDate(picked);
         }
       } else {
-        _endDate = picked;
-        _endDateController.text = DateHelper.formatDate(picked);
+        endDate = picked;
+        endDateController.text = DateHelper.formatDate(picked);
       }
     });
   }
 
-  Future<void> _saveChanges() async {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> saveChanges() async {
+    if (!formKey.currentState!.validate()) return;
 
-    if (_endDate.isBefore(_startDate)) {
+    if (endDate.isBefore(startDate)) {
       AppSnackbar.showError('End date must be after start date.');
       return;
     }
 
-    final travellersCount =
-        int.tryParse(_travellersController.text.trim()) ?? 1;
+    int travellersCount = int.tryParse(travellersController.text.trim()) ?? 1;
+    if (travellersCount < 1) {
+      travellersCount = 1;
+    }
 
-    final updated = await _tripController.updateTrip(
+    bool updated = await tripController.updateTrip(
       existingTrip: widget.trip,
-      destination: _destinationController.text,
-      startDate: _startDate,
-      endDate: _endDate,
-      travellers: travellersCount < 1 ? 1 : travellersCount,
-      budget: _budgetController.text,
-      notes: _notesController.text,
+      destination: destinationController.text,
+      startDate: startDate,
+      endDate: endDate,
+      travellers: travellersCount,
+      budget: budgetController.text,
+      notes: notesController.text,
     );
 
     if (!mounted) return;
     if (updated) {
-      Get.back();
+      tripController.navigateToMyTrips(
+        successMessage: 'Trip details updated.',
+      );
     }
   }
 
@@ -135,13 +139,13 @@ class _EditTripScreenState extends State<EditTripScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
           child: Form(
-            key: _formKey,
+            key: formKey,
             child: Column(
               children: [
                 CustomTextField(
                   label: 'Destination',
                   hint: 'e.g. Bali, Indonesia',
-                  controller: _destinationController,
+                  controller: destinationController,
                   validator: (value) =>
                       Validators.validateRequired(value, 'a destination'),
                 ),
@@ -149,9 +153,9 @@ class _EditTripScreenState extends State<EditTripScreen> {
                 CustomTextField(
                   label: 'Start date',
                   hint: 'Choose date',
-                  controller: _startDateController,
+                  controller: startDateController,
                   readOnly: true,
-                  onTap: () => _pickDate(isStart: true),
+                  onTap: () => pickDate(isStart: true),
                   suffixIcon: const Icon(
                     Icons.calendar_today_outlined,
                     size: 18,
@@ -162,9 +166,9 @@ class _EditTripScreenState extends State<EditTripScreen> {
                 CustomTextField(
                   label: 'End date',
                   hint: 'Choose date',
-                  controller: _endDateController,
+                  controller: endDateController,
                   readOnly: true,
-                  onTap: () => _pickDate(isStart: false),
+                  onTap: () => pickDate(isStart: false),
                   suffixIcon: const Icon(
                     Icons.calendar_today_outlined,
                     size: 18,
@@ -175,7 +179,7 @@ class _EditTripScreenState extends State<EditTripScreen> {
                 CustomTextField(
                   label: 'Travellers',
                   hint: '2 people',
-                  controller: _travellersController,
+                  controller: travellersController,
                   keyboardType: TextInputType.number,
                   validator: (value) => Validators.validateRequired(
                     value,
@@ -186,21 +190,21 @@ class _EditTripScreenState extends State<EditTripScreen> {
                 CustomTextField(
                   label: 'Budget',
                   hint: 'Enter your budget',
-                  controller: _budgetController,
+                  controller: budgetController,
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
                   label: 'Notes',
                   hint: 'Add a few trip details',
-                  controller: _notesController,
+                  controller: notesController,
                   maxLines: 3,
                 ),
                 const SizedBox(height: 26),
                 Obx(
                   () => CustomButton(
                     text: 'Save changes',
-                    isLoading: _tripController.isSaving.value,
-                    onPressed: _saveChanges,
+                    isLoading: tripController.isSaving.value,
+                    onPressed: saveChanges,
                   ),
                 ),
               ],

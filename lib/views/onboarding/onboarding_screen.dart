@@ -6,7 +6,6 @@ import '../../app/app_routes.dart';
 import '../../constants/app_constants.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/custom_button.dart';
-import '../../widgets/scenic_banner.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -16,32 +15,32 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
+  final PageController pageController = PageController();
+  int currentPage = 0;
 
-  final List<Map<String, String>> _pages = const [
+  final List<Map<String, dynamic>> pages = const [
     {
       'title': 'Discover places\nthat feel like you',
       'subtitle':
           'Find inspiring destinations, save your favourites and plan trips with ease.',
-      'style': 'ocean',
+      'icon': Icons.explore_outlined,
     },
     {
-      'title': 'Save your dream\nspots in one place',
+      'title': 'Explore dream\nspots in one place',
       'subtitle':
-          'Keep a personal wishlist of beaches, mountain escapes and city breaks.',
-      'style': 'mountain',
+          'Discover inspiring beaches, mountain escapes and city breaks.',
+      'icon': Icons.beach_access_outlined,
     },
     {
       'title': 'Plan every trip\nwithout the stress',
       'subtitle':
           'Track dates, travellers, budget and notes all in a single clean space.',
-      'style': 'ocean',
+      'icon': Icons.luggage_outlined,
     },
   ];
 
-  Future<void> _finishOnboarding(String route) async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<void> finishOnboarding(String route) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConstants.seenOnboardingKey, true);
     if (!mounted) return;
     Get.offAllNamed(route);
@@ -49,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
-    _pageController.dispose();
+    pageController.dispose();
     super.dispose();
   }
 
@@ -65,34 +64,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               Expanded(
                 child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _pages.length,
+                  controller: pageController,
+                  itemCount: pages.length,
                   onPageChanged: (index) {
                     setState(() {
-                      _currentPage = index;
+                      currentPage = index;
                     });
                   },
                   itemBuilder: (context, index) {
-                    final page = _pages[index];
+                    final page = pages[index];
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
                           flex: 5,
-                          child: ScenicBanner(
-                            themeStyle: page['style']!,
+                          child: Container(
                             width: double.infinity,
-                            borderRadius: 24,
+                            decoration: BoxDecoration(
+                              color: AppColors.softSurface,
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Icon(
+                              page['icon'] as IconData,
+                              size: 96,
+                              color: AppColors.primaryAction,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 28),
                         Text(
-                          page['title']!,
+                          page['title'] as String,
                           style: textTheme.titleLarge,
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          page['subtitle']!,
+                          page['subtitle'] as String,
                           style: textTheme.bodyMedium?.copyWith(
                             color: AppColors.textSecondary,
                           ),
@@ -105,10 +111,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(_pages.length, (index) {
-                  final active = index == _currentPage;
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
+                children: List.generate(pages.length, (index) {
+                  bool active = index == currentPage;
+                  return Container(
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     width: active ? 20 : 7,
                     height: 7,
@@ -121,21 +126,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               const SizedBox(height: 28),
               CustomButton(
-                text: _currentPage == _pages.length - 1 ? 'Get started' : 'Next',
+                text: currentPage == pages.length - 1 ? 'Get started' : 'Next',
                 onPressed: () {
-                  if (_currentPage < _pages.length - 1) {
-                    _pageController.nextPage(
+                  if (currentPage < pages.length - 1) {
+                    pageController.nextPage(
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeOut,
                     );
                   } else {
-                    _finishOnboarding(AppRoutes.signup);
+                    finishOnboarding(AppRoutes.signup);
                   }
                 },
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => _finishOnboarding(AppRoutes.login),
+                onPressed: () => finishOnboarding(AppRoutes.login),
                 child: Text(
                   'I already have an account',
                   style: textTheme.bodyMedium?.copyWith(

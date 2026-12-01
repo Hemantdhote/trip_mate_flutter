@@ -22,7 +22,7 @@ class FirebaseService {
   static void ensureInitialized() {
     if (!isInitialized) {
       throw StateError(
-        'Firebase is not configured yet. Run "flutterfire configure" first.',
+        'Firebase is not configured yet.',
       );
     }
   }

@@ -2,22 +2,23 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 
+import '../app/app_routes.dart';
 import '../models/trip_model.dart';
 import '../services/firebase_auth_service.dart';
 import '../services/firestore_service.dart';
 import '../utils/snackbar_helper.dart';
+import 'home_controller.dart';
 
 class TripController extends GetxController {
-  final FirestoreService _firestoreService = FirestoreService();
-  final FirebaseAuthService _authService = FirebaseAuthService();
+  final FirestoreService firestoreService = FirestoreService();
+  final FirebaseAuthService authService = FirebaseAuthService();
 
-  final trips = <TripModel>[].obs;
-  final selectedTab = 0.obs;
-  final isLoading = false.obs;
-  final isSaving = false.obs;
-  final error = ''.obs;
+  RxList<TripModel> trips = <TripModel>[].obs;
+  RxBool isLoading = false.obs;
+  RxBool isSaving = false.obs;
+  RxString error = ''.obs;
 
-  StreamSubscription<List<TripModel>>? _subscription;
+  StreamSubscription<List<TripModel>>? tripSubscription;
 
   @override
   void onInit() {
@@ -26,7 +27,7 @@ class TripController extends GetxController {
   }
 
   Future<void> fetchMyTrips() async {
-    final userId = await _authService.getCurrentUserId();
+    String? userId = await authService.getCurrentUserId();
 
     if (userId == null) {
       isLoading.value = false;
@@ -37,8 +38,8 @@ class TripController extends GetxController {
     isLoading.value = true;
     error.value = '';
 
-    await _subscription?.cancel();
-    _subscription = _firestoreService.getMyTrips(userId).listen(
+    await tripSubscription?.cancel();
+    tripSubscription = firestoreService.getMyTrips(userId).listen(
       (tripList) {
         trips.assignAll(tripList);
         isLoading.value = false;
@@ -51,18 +52,6 @@ class TripController extends GetxController {
     );
   }
 
-  List<TripModel> get upcomingTrips {
-    return trips.where((trip) => !trip.isCompleted).toList();
-  }
-
-  List<TripModel> get completedTrips {
-    return trips.where((trip) => trip.isCompleted).toList();
-  }
-
-  void changeTab(int index) {
-    selectedTab.value = index;
-  }
-
   Future<bool> createTrip({
     required String destination,
     required DateTime startDate,
@@ -70,10 +59,8 @@ class TripController extends GetxController {
     required int travellers,
     required String budget,
     required String notes,
-    String? customTitle,
-    String themeStyle = 'ocean',
   }) async {
-    final userId = await _authService.getCurrentUserId();
+    String? userId = await authService.getCurrentUserId();
     if (userId == null) {
       error.value = 'Please log in to create a trip.';
       AppSnackbar.showError(error.value);
@@ -84,34 +71,25 @@ class TripController extends GetxController {
       isSaving.value = true;
       error.value = '';
 
-      final cleanDestination = destination.trim();
-      final cityName = cleanDestination.split(',').first.trim();
-      final title = (customTitle != null && customTitle.trim().isNotEmpty)
-          ? customTitle.trim()
-          : '$cityName getaway';
+      String cleanDestination = destination.trim();
+      String cityName = cleanDestination.split(',').first.trim();
 
-      final trip = TripModel(
+      TripModel trip = TripModel(
         id: '',
         userId: userId,
-        title: title,
+        title: '$cityName getaway',
         destination: cleanDestination,
         startDate: startDate,
         endDate: endDate,
         travellers: travellers,
         budget: budget.trim(),
         notes: notes.trim(),
-        themeStyle: themeStyle,
         createdAt: DateTime.now(),
       );
 
-      await _firestoreService.createTrip(trip);
-      AppSnackbar.showSuccess('Your new trip has been added.');
+      await firestoreService.createTrip(trip);
       return true;
-    } on StateError catch (e) {
-      error.value = e.message;
-      AppSnackbar.showError(error.value);
-      return false;
-    } catch (err) {
+    } catch (e) {
       error.value = 'Unable to create trip. Please try again.';
       AppSnackbar.showError(error.value);
       return false;
@@ -133,23 +111,23 @@ class TripController extends GetxController {
       isSaving.value = true;
       error.value = '';
 
-      final updated = existingTrip.copyWith(
+      TripModel updated = TripModel(
+        id: existingTrip.id,
+        userId: existingTrip.userId,
+        title: existingTrip.title,
         destination: destination.trim(),
         startDate: startDate,
         endDate: endDate,
         travellers: travellers,
         budget: budget.trim(),
         notes: notes.trim(),
+        imageUrl: existingTrip.imageUrl,
+        createdAt: existingTrip.createdAt,
       );
 
-      await _firestoreService.updateTrip(updated);
-      AppSnackbar.showSuccess('Trip details updated.');
+      await firestoreService.updateTrip(updated);
       return true;
-    } on StateError catch (e) {
-      error.value = e.message;
-      AppSnackbar.showError(error.value);
-      return false;
-    } catch (err) {
+    } catch (e) {
       error.value = 'Unable to update trip. Please try again.';
       AppSnackbar.showError(error.value);
       return false;
@@ -162,14 +140,9 @@ class TripController extends GetxController {
     try {
       isSaving.value = true;
       error.value = '';
-      await _firestoreService.deleteTrip(tripId);
-      AppSnackbar.showSuccess('Trip removed from your list.');
+      await firestoreService.deleteTrip(tripId);
       return true;
-    } on StateError catch (e) {
-      error.value = e.message;
-      AppSnackbar.showError(error.value);
-      return false;
-    } catch (err) {
+    } catch (e) {
       error.value = 'Unable to delete trip. Please try again.';
       AppSnackbar.showError(error.value);
       return false;
@@ -178,9 +151,32 @@ class TripController extends GetxController {
     }
   }
 
+  void navigateToMyTrips({String? successMessage}) {
+    if (Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().changeTab(2);
+    }
+
+    bool foundMain = false;
+    Get.until((route) {
+      if (route.settings.name == AppRoutes.mainNav) {
+        foundMain = true;
+        return true;
+      }
+      return route.isFirst;
+    });
+
+    if (!foundMain) {
+      Get.offAllNamed(AppRoutes.mainNav);
+    }
+
+    if (successMessage != null && successMessage.isNotEmpty) {
+      AppSnackbar.showSuccess(successMessage);
+    }
+  }
+
   @override
   void onClose() {
-    _subscription?.cancel();
+    tripSubscription?.cancel();
     super.onClose();
   }
 }

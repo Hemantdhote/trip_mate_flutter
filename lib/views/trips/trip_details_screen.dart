@@ -7,7 +7,6 @@ import '../../models/trip_model.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/date_helper.dart';
 import '../../widgets/custom_button.dart';
-import '../../widgets/scenic_banner.dart';
 
 class TripDetailsScreen extends StatelessWidget {
   final TripModel trip;
@@ -19,51 +18,81 @@ class TripDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tripController = Get.find<TripController>();
+    final TripController tripController = Get.find<TripController>();
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       body: SafeArea(
         child: Obx(() {
-          final currentTrip = tripController.trips.firstWhere(
-            (item) => item.id == trip.id,
-            orElse: () => trip,
-          );
+          TripModel currentTrip = trip;
+          for (var item in tripController.trips) {
+            if (item.id == trip.id) {
+              currentTrip = item;
+              break;
+            }
+          }
+
+          String dayText = currentTrip.totalDays == 1
+              ? '1 day'
+              : '${currentTrip.totalDays} days';
+          String travellerText = currentTrip.travellers == 1
+              ? '1 traveller'
+              : '${currentTrip.travellers} travellers';
 
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ScenicBanner(
-                  imageUrl: currentTrip.imageUrl,
-                  themeStyle: currentTrip.themeStyle,
-                  width: double.infinity,
-                  height: 240,
-                  borderRadius: 22,
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: GestureDetector(
-                        onTap: () => Get.back(),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color:
-                                AppColors.primaryAction.withValues(alpha: 0.85),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.chevron_left_rounded,
-                            color: AppColors.white,
-                            size: 22,
-                          ),
+                Stack(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      height: 240,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: AppColors.softSurface,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: currentTrip.imageUrl.isNotEmpty
+                          ? Image.network(
+                              currentTrip.imageUrl,
+                              width: double.infinity,
+                              height: 240,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Center(
+                                  child: Icon(
+                                    Icons.luggage_rounded,
+                                    size: 64,
+                                    color: AppColors.primaryAction,
+                                  ),
+                                );
+                              },
+                            )
+                          : const Center(
+                              child: Icon(
+                                Icons.luggage_rounded,
+                                size: 64,
+                                color: AppColors.primaryAction,
+                              ),
+                            ),
+                    ),
+                    Positioned(
+                      top: 14,
+                      left: 14,
+                      child: IconButton(
+                        onPressed: () => Get.back(),
+                        icon: const Icon(
+                          Icons.chevron_left_rounded,
+                          color: AppColors.white,
+                        ),
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppColors.primaryAction,
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
                 const SizedBox(height: 22),
                 Text(
@@ -104,18 +133,19 @@ class TripDetailsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          '${currentTrip.totalDays} ${currentTrip.totalDays == 1 ? 'day' : 'days'} · ${currentTrip.travellers} ${currentTrip.travellers == 1 ? 'traveller' : 'travellers'}',
+                          '$dayText · $travellerText',
                           style: textTheme.titleMedium,
                         ),
-                        if (currentTrip.budget.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            'Budget: ${currentTrip.budget}',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
+                        if (currentTrip.budget.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              'Budget: ${currentTrip.budget}',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
-                        ],
                       ],
                     ),
                   ),
@@ -137,18 +167,19 @@ class TripDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 36),
                 CustomButton(
                   text: 'Edit trip',
-                  onPressed: () => Get.toNamed(
-                    AppRoutes.editTrip,
-                    arguments: currentTrip,
-                  ),
+                  onPressed: () {
+                    Get.toNamed(
+                      AppRoutes.editTrip,
+                      arguments: currentTrip,
+                    );
+                  },
                 ),
                 const SizedBox(height: 12),
                 Center(
                   child: TextButton(
-                    onPressed: () => _confirmDelete(
-                      tripController,
-                      currentTrip.id,
-                    ),
+                    onPressed: () {
+                      confirmDelete(tripController, currentTrip.id);
+                    },
                     child: Text(
                       'Delete trip',
                       style: textTheme.bodyLarge?.copyWith(
@@ -166,10 +197,7 @@ class TripDetailsScreen extends StatelessWidget {
     );
   }
 
-  void _confirmDelete(
-    TripController controller,
-    String tripId,
-  ) {
+  void confirmDelete(TripController controller, String tripId) {
     Get.defaultDialog(
       title: 'Delete trip',
       middleText: 'Are you sure you want to delete this trip?',
@@ -179,9 +207,11 @@ class TripDetailsScreen extends StatelessWidget {
       buttonColor: AppColors.error,
       onConfirm: () async {
         Get.back();
-        final deleted = await controller.deleteTrip(tripId);
+        bool deleted = await controller.deleteTrip(tripId);
         if (deleted) {
-          Get.back();
+          controller.navigateToMyTrips(
+            successMessage: 'Trip removed from your list.',
+          );
         }
       },
     );
