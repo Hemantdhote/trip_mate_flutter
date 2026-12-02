@@ -30,30 +30,15 @@ class TripCard extends StatelessWidget {
               Container(
                 width: 96,
                 height: 108,
-                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: AppColors.softSurface,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: trip.imageUrl.isNotEmpty
-                    ? Image.network(
-                        trip.imageUrl,
-                        width: 96,
-                        height: 108,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(
-                            Icons.luggage_rounded,
-                            size: 38,
-                            color: AppColors.primaryAction,
-                          );
-                        },
-                      )
-                    : const Icon(
-                        Icons.luggage_rounded,
-                        size: 38,
-                        color: AppColors.primaryAction,
-                      ),
+                child: const Icon(
+                  Icons.luggage_rounded,
+                  size: 38,
+                  color: AppColors.primaryAction,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -92,7 +77,7 @@ class TripCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'View details →',
+                      'View details',
                       style: textTheme.bodySmall?.copyWith(
                         color: AppColors.primaryAction,
                         fontWeight: FontWeight.w600,

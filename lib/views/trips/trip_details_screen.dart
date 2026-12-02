@@ -11,17 +11,19 @@ import '../../widgets/custom_button.dart';
 class TripDetailsScreen extends StatelessWidget {
   final TripModel trip;
 
-  const TripDetailsScreen({
-    super.key,
-    required this.trip,
-  });
+  const TripDetailsScreen({super.key, required this.trip});
+  
 
   @override
   Widget build(BuildContext context) {
     final TripController tripController = Get.find<TripController>();
+
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+
+
+      
       body: SafeArea(
         child: Obx(() {
           TripModel currentTrip = trip;
@@ -49,34 +51,17 @@ class TripDetailsScreen extends StatelessWidget {
                     Container(
                       width: double.infinity,
                       height: 240,
-                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: AppColors.softSurface,
                         borderRadius: BorderRadius.circular(22),
                       ),
-                      child: currentTrip.imageUrl.isNotEmpty
-                          ? Image.network(
-                              currentTrip.imageUrl,
-                              width: double.infinity,
-                              height: 240,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return const Center(
-                                  child: Icon(
-                                    Icons.luggage_rounded,
-                                    size: 64,
-                                    color: AppColors.primaryAction,
-                                  ),
-                                );
-                              },
-                            )
-                          : const Center(
-                              child: Icon(
-                                Icons.luggage_rounded,
-                                size: 64,
-                                color: AppColors.primaryAction,
-                              ),
-                            ),
+                      child: const Center(
+                        child: Icon(
+                          Icons.luggage_rounded,
+                          size: 64,
+                          color: AppColors.primaryAction,
+                        ),
+                      ),
                     ),
                     Positioned(
                       top: 14,
@@ -95,10 +80,7 @@ class TripDetailsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 22),
-                Text(
-                  currentTrip.title,
-                  style: textTheme.titleLarge,
-                ),
+                Text(currentTrip.title, style: textTheme.titleLarge),
                 const SizedBox(height: 6),
                 Text(
                   DateHelper.formatDateRange(
@@ -151,10 +133,7 @@ class TripDetailsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  'Trip notes',
-                  style: textTheme.titleMedium,
-                ),
+                Text('Trip notes', style: textTheme.titleMedium),
                 const SizedBox(height: 8),
                 Text(
                   currentTrip.notes.isEmpty
@@ -168,10 +147,7 @@ class TripDetailsScreen extends StatelessWidget {
                 CustomButton(
                   text: 'Edit trip',
                   onPressed: () {
-                    Get.toNamed(
-                      AppRoutes.editTrip,
-                      arguments: currentTrip,
-                    );
+                    Get.toNamed(AppRoutes.editTrip, arguments: currentTrip);
                   },
                 ),
                 const SizedBox(height: 12),

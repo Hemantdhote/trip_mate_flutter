@@ -123,7 +123,6 @@ class FirebaseAuthService {
       id: user.uid,
       name: name,
       email: user.email ?? fallbackEmail ?? '',
-      photoUrl: user.photoURL ?? '',
     );
   }
 }

@@ -44,19 +44,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
           UserModel? user = profileController.user.value;
           String name = user?.name ?? 'Traveller';
           String email = user?.email ?? 'traveller@tripmate.app';
-          String photoUrl = user?.photoUrl ?? '';
-          String initial =
-              name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'T';
+          String initial = name.trim().isNotEmpty
+              ? name.trim()[0].toUpperCase()
+              : 'T';
 
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Profile',
-                  style: textTheme.titleLarge,
-                ),
+                Text('Profile', style: textTheme.titleLarge),
                 const SizedBox(height: 26),
                 Center(
                   child: Column(
@@ -64,23 +61,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       CircleAvatar(
                         radius: 42,
                         backgroundColor: AppColors.cardSurface,
-                        backgroundImage:
-                            photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
-                        child: photoUrl.isEmpty
-                            ? Text(
-                                initial,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontSize: 28,
-                                  color: AppColors.primaryAction,
-                                ),
-                              )
-                            : null,
+                        child: Text(
+                          initial,
+                          style: textTheme.titleLarge?.copyWith(
+                            fontSize: 28,
+                            color: AppColors.primaryAction,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 14),
-                      Text(
-                        name,
-                        style: textTheme.titleMedium,
-                      ),
+                      Text(name, style: textTheme.titleMedium),
                       const SizedBox(height: 4),
                       Text(
                         email,
@@ -157,12 +147,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Icon(icon, size: 20, color: iconColor),
               const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  title,
-                  style: textTheme.titleSmall,
-                ),
-              ),
+              Expanded(child: Text(title, style: textTheme.titleSmall)),
               const Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.textMuted,

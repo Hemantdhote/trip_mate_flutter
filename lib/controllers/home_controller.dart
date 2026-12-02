@@ -54,24 +54,6 @@ class HomeController extends GetxController {
     }
   }
 
-  List<DestinationModel> get popularDestinations {
-    List<DestinationModel> list =
-        destinations.where((item) => item.isPopular).toList();
-    if (list.isEmpty) {
-      return destinations;
-    }
-    return list;
-  }
-
-  List<DestinationModel> get recommendedDestinations {
-    List<DestinationModel> list =
-        destinations.where((item) => item.isRecommended).toList();
-    if (list.isEmpty) {
-      return destinations;
-    }
-    return list;
-  }
-
   void changeTab(int index) {
     currentTabIndex.value = index;
   }

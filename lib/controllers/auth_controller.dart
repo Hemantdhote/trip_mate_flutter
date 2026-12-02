@@ -28,7 +28,6 @@ class AuthController extends GetxController {
         id: user.uid,
         name: name ?? user.displayName ?? 'Traveller',
         email: email ?? user.email ?? '',
-        photoUrl: user.photoURL ?? '',
         createdAt: DateTime.now(),
       );
       await firestoreService.saveUserProfile(userModel);

@@ -146,7 +146,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
               children: [
                 CustomTextField(
                   label: 'Destination',
-                  hint: 'e.g. Bali, Indonesia',
+                  hint: 'Bali, Indonesia',
                   controller: destinationController,
                   validator: (value) =>
                       Validators.validateRequired(value, 'a destination'),

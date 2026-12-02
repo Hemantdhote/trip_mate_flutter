@@ -39,17 +39,19 @@ class TripController extends GetxController {
     error.value = '';
 
     await tripSubscription?.cancel();
-    tripSubscription = firestoreService.getMyTrips(userId).listen(
-      (tripList) {
-        trips.assignAll(tripList);
-        isLoading.value = false;
-        error.value = '';
-      },
-      onError: (_) {
-        isLoading.value = false;
-        error.value = 'Unable to load your trips. Please try again.';
-      },
-    );
+    tripSubscription = firestoreService
+        .getMyTrips(userId)
+        .listen(
+          (tripList) {
+            trips.assignAll(tripList);
+            isLoading.value = false;
+            error.value = '';
+          },
+          onError: (_) {
+            isLoading.value = false;
+            error.value = 'Unable to load your trips. Please try again.';
+          },
+        );
   }
 
   Future<bool> createTrip({
@@ -121,7 +123,6 @@ class TripController extends GetxController {
         travellers: travellers,
         budget: budget.trim(),
         notes: notes.trim(),
-        imageUrl: existingTrip.imageUrl,
         createdAt: existingTrip.createdAt,
       );
 

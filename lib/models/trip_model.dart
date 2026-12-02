@@ -10,7 +10,6 @@ class TripModel {
   final int travellers;
   final String budget;
   final String notes;
-  final String imageUrl;
   final DateTime? createdAt;
 
   const TripModel({
@@ -23,7 +22,6 @@ class TripModel {
     required this.travellers,
     required this.budget,
     required this.notes,
-    this.imageUrl = '',
     this.createdAt,
   });
 
@@ -46,7 +44,6 @@ class TripModel {
       travellers: (map['travellers'] ?? 1).toInt(),
       budget: map['budget'] ?? '',
       notes: map['notes'] ?? '',
-      imageUrl: map['imageUrl'] ?? '',
       createdAt: parseDate(map['createdAt']),
     );
   }
@@ -61,7 +58,6 @@ class TripModel {
       'travellers': travellers,
       'budget': budget,
       'notes': notes,
-      'imageUrl': imageUrl,
       'createdAt': createdAt != null
           ? Timestamp.fromDate(createdAt!)
           : FieldValue.serverTimestamp(),

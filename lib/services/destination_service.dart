@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/destination_model.dart';
@@ -34,6 +35,8 @@ class DestinationService {
 
     final response = await http.get(url);
 
+    debugPrint('destination response: ${response.body}');
+
     if (response.statusCode == 200) {
       return getDestinationsFromJson(response.body, category);
     } else {
@@ -56,7 +59,6 @@ class DestinationService {
     List<DestinationModel> destinations = [];
 
     for (var page in pages.values) {
-      final id = page['pageid'].toString();
       final name = page['title'] ?? '';
       final description = page['description'] ?? '';
       final extract = page['extract'] ?? '';
@@ -106,7 +108,6 @@ class DestinationService {
       }
 
       DestinationModel destination = DestinationModel(
-        id: id,
         name: name,
         country: country,
         tagline: description.isNotEmpty ? description : 'Travel destination',
@@ -114,11 +115,8 @@ class DestinationService {
         category: category,
         rating: 0.0,
         savesCount: 0,
-        bestTimeToVisit: 'Not available',
         experiences: experiences,
         imageUrl: imageUrl,
-        isPopular: false,
-        isRecommended: false,
       );
 
       destinations.add(destination);

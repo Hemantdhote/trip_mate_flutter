@@ -9,10 +9,7 @@ import '../../widgets/custom_button.dart';
 class DestinationDetailsScreen extends StatelessWidget {
   final DestinationModel place;
 
-  const DestinationDetailsScreen({
-    super.key,
-    required this.place,
-  });
+  const DestinationDetailsScreen({super.key, required this.place});
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +67,7 @@ class DestinationDetailsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 22),
-              Text(
-                place.name,
-                style: textTheme.titleLarge,
-              ),
+              Text(place.name, style: textTheme.titleLarge),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -113,10 +107,7 @@ class DestinationDetailsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              Text(
-                'About this destination',
-                style: textTheme.titleMedium,
-              ),
+              Text('About this destination', style: textTheme.titleMedium),
               const SizedBox(height: 8),
               Text(
                 place.description,
@@ -125,10 +116,7 @@ class DestinationDetailsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              Text(
-                'Top experiences',
-                style: textTheme.titleMedium,
-              ),
+              Text('Top experiences', style: textTheme.titleMedium),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 10,
@@ -137,43 +125,15 @@ class DestinationDetailsScreen extends StatelessWidget {
                   return Chip(
                     backgroundColor: AppColors.cardSurface,
                     side: const BorderSide(color: AppColors.border),
-                    label: Text(
-                      experience,
-                      style: textTheme.bodySmall,
-                    ),
+                    label: Text(experience, style: textTheme.bodySmall),
                   );
                 }).toList(),
               ),
               const SizedBox(height: 22),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Best time to visit',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        place.bestTimeToVisit,
-                        style: textTheme.titleSmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
               CustomButton(
                 text: 'Plan a trip',
                 onPressed: () {
-                  Get.toNamed(
-                    AppRoutes.createTrip,
-                    arguments: place,
-                  );
+                  Get.toNamed(AppRoutes.createTrip, arguments: place);
                 },
               ),
             ],

@@ -68,13 +68,9 @@ class _HomeScreenState extends State<HomeScreen> {
             return const Center(child: Text('No Item Available'));
           }
 
-          List<DestinationModel> popularDestinations =
-              homeController.popularDestinations;
-          List<DestinationModel> recommendedDestinations =
-              homeController.recommendedDestinations;
-          int recommendedCount = recommendedDestinations.length > 4
-              ? 4
-              : recommendedDestinations.length;
+          List<DestinationModel> destinations = homeController.destinations;
+          int recommendedCount =
+              destinations.length > 4 ? 4 : destinations.length;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
@@ -124,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 MoodSection(),
                 const SizedBox(height: 16),
                 PopularDestinations(
-                  destinations: popularDestinations,
+                  destinations: destinations,
                   onSeeAll: () {
                     homeController.openMoodFilter('All');
                   },
@@ -143,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     childAspectRatio: 1.05,
                   ),
                   itemBuilder: (context, index) {
-                    DestinationModel place = recommendedDestinations[index];
+                    DestinationModel place = destinations[index];
 
                     return GestureDetector(
                       onTap: () {
@@ -172,12 +168,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                           fit: BoxFit.cover,
                                           errorBuilder:
                                               (context, error, stackTrace) {
-                                            return const Center(
-                                              child: Icon(
-                                                Icons.image_not_supported,
-                                              ),
-                                            );
-                                          },
+                                                return const Center(
+                                                  child: Icon(
+                                                    Icons.image_not_supported,
+                                                  ),
+                                                );
+                                              },
                                         )
                                       : const Center(
                                           child: Icon(

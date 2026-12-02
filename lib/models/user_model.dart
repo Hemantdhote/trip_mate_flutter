@@ -4,14 +4,12 @@ class UserModel {
   final String id;
   final String name;
   final String email;
-  final String photoUrl;
   final DateTime? createdAt;
 
   const UserModel({
     required this.id,
     required this.name,
     required this.email,
-    this.photoUrl = '',
     this.createdAt,
   });
 
@@ -29,7 +27,6 @@ class UserModel {
       id: documentId,
       name: map['name'] ?? '',
       email: map['email'] ?? '',
-      photoUrl: map['photoUrl'] ?? '',
       createdAt: parsedDate,
     );
   }
@@ -38,7 +35,6 @@ class UserModel {
     return {
       'name': name,
       'email': email,
-      'photoUrl': photoUrl,
       'createdAt': createdAt != null
           ? Timestamp.fromDate(createdAt!)
           : FieldValue.serverTimestamp(),
